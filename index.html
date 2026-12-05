@@ -2105,6 +2105,15 @@
     background:linear-gradient(90deg,#f43f5e,#f59e0b,#8b5cf6);color:#fff}
   #w26Close{width:100%;margin-top:16px;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);
     background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+  .w26-mcard{border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.06);border-radius:14px;
+    padding:12px;margin-top:10px}
+  .w26-mcard b{color:#fda4af;font-size:13px;display:block;margin-bottom:4px}
+  .w26-ta{width:100%;margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(0,0,0,.35);color:#fff;padding:9px;font-size:12.5px;min-height:56px;resize:vertical}
+  .w26-save{margin-top:8px;width:100%;padding:9px;border-radius:12px;border:none;cursor:pointer;
+    background:linear-gradient(90deg,#e11d48,#db2777);color:#fff;font-weight:800;font-size:12.5px}
+  .w26-saved{margin-top:8px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.25);
+    border-radius:12px;padding:9px;font-size:12.5px;color:#ffe4e6;display:none}
 </style>
 
 <canvas id="w26Canvas"></canvas>
@@ -2156,6 +2165,12 @@
       <h4>🎆 رسالة السنة الجديدة</h4>
       <p>سنة خلصت وسنة بتبدأ… وأحلى ما في الاتنين إنك فيهم. كل سنة وانتِ طيبة يا إيمان 🤍 ويا رب 2027 تبقى سنتك: نجاح يفرّحك، وراحة بال، وضحكة متطفيش. اللي اتمنيتيه عند الشجرة… يا رب يتحقق كله ✨</p>
       <button class="w26-fire" id="w26Fire" style="margin-top:10px">🎆 ألعاب نارية 🎆</button>
+    </div>
+
+    <div class="w26-sec" id="w26MonthlySec">
+      <h4>🤍 ذكرى كل شهر</h4>
+      <p id="w26MonthlyCount" style="text-align:center;color:#fda4af;font-weight:800"></p>
+      <div id="w26Monthly"></div>
     </div>
 
     <button id="w26Close">اقفلي</button>
@@ -2296,12 +2311,68 @@
     if (l5) l5.style.display = 'block';
   }
 
+  // --- Monthly anniversary cards (unlock on the 28th of each month, forever) ---
+  // To add a future month: copy one entry, change year/month/day/months/text/type. No other code changes needed.
+  var START_DATE = new Date(2026, 9, 28); // first day together: Oct 28, 2026
+  var monthlyCards = [
+    { id:'m2', year:2026, month:11, day:28, title:'شهرين 🤍',
+      text:'شهرين ولسه بتعدي عليا زي أول يوم. النهاردة يومنا 🤍',
+      type:'question', prompt:'إيه أحلى حاجة حصلت بينا الشهر ده؟' },
+    { id:'m3', year:2027, month:0, day:28, title:'3 شهور 🤍',
+      text:'3 شهور… وكل شهر بيبقى أحلى من اللي قبله.',
+      type:'daysCounter' },
+    { id:'m4', year:2027, month:1, day:28, title:'4 شهور 🤍',
+      text:'كل شهر معاكي بيفتح حاجة جديدة.',
+      type:'wish', prompt:'أمنية الشهر ده… اكتبيها هنا وهتفضل محفوظة:' }
+  ];
+  var mwrap = document.getElementById('w26Monthly'), latestMonthlyId = null;
+  var today0 = new Date(y, mo, d);
+  monthlyCards.slice().reverse().forEach(function(c){
+    if (today0 < new Date(c.year, c.month, c.day)) return;
+    if (!latestMonthlyId) latestMonthlyId = c.id;
+    var card = document.createElement('div');
+    card.className = 'w26-mcard';
+    var html = '<b>' + c.title + ' — ' + c.day + '/' + (c.month + 1) + '/' + c.year + '</b><p>' + c.text + '</p>';
+    if (c.type === 'daysCounter'){
+      var days = Math.floor((today0 - START_DATE) / 864e5) + 1;
+      html += '<p style="text-align:center;font-weight:900;color:#fde68a;font-size:15px;margin-top:6px">بقالنا ' + days + ' يوم سوا 🤍</p>';
+    }
+    if (c.type === 'question' || c.type === 'wish'){
+      html += '<p style="margin-top:6px">' + c.prompt + '</p>' +
+        '<textarea class="w26-ta" id="ta-' + c.id + '" placeholder="اكتبي هنا…"></textarea>' +
+        '<button class="w26-save" id="sv-' + c.id + '">احفظي 🤍</button>' +
+        '<div class="w26-saved" id="svd-' + c.id + '"></div>';
+    }
+    card.innerHTML = html;
+    mwrap.appendChild(card);
+    if (c.type === 'question' || c.type === 'wish'){
+      var key = 'w26_' + c.id + '_text', ta = card.querySelector('#ta-' + c.id),
+          svd = card.querySelector('#svd-' + c.id), savedVal = null;
+      try { savedVal = localStorage.getItem(key); } catch(e){}
+      if (savedVal){ ta.value = savedVal; svd.style.display = 'block'; svd.textContent = 'اللي كتبتيه: ' + savedVal; }
+      card.querySelector('#sv-' + c.id).onclick = function(){
+        var v = ta.value.trim(); if (!v) return;
+        try { localStorage.setItem(key, v); } catch(e){}
+        svd.style.display = 'block'; svd.textContent = 'اتحفظ 🤍 اللي كتبتيه: ' + v;
+      };
+    }
+  });
+  // Countdown to the next 28th
+  var mcount = document.getElementById('w26MonthlyCount');
+  if (d === 28){ mcount.textContent = 'النهاردة ذكرى شهرنا 🤍'; }
+  else {
+    var nextAnn = (d < 28) ? new Date(y, mo, 28) : new Date(y, mo + 1, 28);
+    var left = Math.round((nextAnn - today0) / 864e5);
+    mcount.textContent = 'فاضل ' + left + (left === 1 ? ' يوم' : ' يوم') + ' على ذكرى الشهر الجديد 🤍';
+  }
+
   // --- Panel open/close + badge that follows the DAY, not just the stage ---
   var panel = document.getElementById('w26Panel'), dot = document.getElementById('w26Dot');
   var contentKey = null;
   if (stage >= 5) contentKey = 'ny-final';
   else if (mo === 11 && d >= 6) contentKey = 'dec-' + d;
   else if (stage >= 1) contentKey = 'stage-' + stage;
+  if (latestMonthlyId) contentKey = (contentKey || 'base') + '+' + latestMonthlyId;
   var seenKey = null, seenStage = -1;
   try {
     seenKey = localStorage.getItem('w26_seen_key');
