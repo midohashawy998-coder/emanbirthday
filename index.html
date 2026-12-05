@@ -2114,6 +2114,16 @@
     background:linear-gradient(90deg,#e11d48,#db2777);color:#fff;font-weight:800;font-size:12.5px}
   .w26-saved{margin-top:8px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.25);
     border-radius:12px;padding:9px;font-size:12.5px;color:#ffe4e6;display:none}
+  .w26-qa-filters{display:flex;gap:8px;justify-content:center;margin:8px 0 10px}
+  .w26-qa-f{padding:8px 13px;border-radius:9999px;border:1px solid rgba(255,255,255,.25);cursor:pointer;
+    background:rgba(255,255,255,.06);color:#e9d5ff;font-weight:800;font-size:12.5px}
+  .w26-qa-f.on{background:linear-gradient(90deg,#db2777,#7c3aed);color:#fff;border-color:transparent}
+  #w26QaCard{background:rgba(0,0,0,.35);border:1px solid rgba(219,39,119,.35);border-radius:16px;
+    padding:18px 14px;text-align:center;font-size:16.5px;font-weight:800;line-height:2;min-height:86px;
+    display:flex;align-items:center;justify-content:center;color:#fff}
+  #w26QaProg{text-align:center;font-size:11px;color:#c4b5fd;margin-top:8px}
+  #w26QaNew{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(90deg,#db2777,#7c3aed);color:#fff;font-weight:900;font-size:14px}
 </style>
 
 <canvas id="w26Canvas"></canvas>
@@ -2135,6 +2145,18 @@
     <div class="w26-sec">
       <h4>🤍 كلمة الشتا</h4>
       <p>الشتا جه… وكل حاجة بتبقى أدفى لما تبقى مع الناس اللي بنحبهم. خليكي دافية، وافتحي المكان ده كل كام يوم — هتلاقي حاجة جديدة ظهرت لك لوحدها ❄️</p>
+    </div>
+
+    <div class="w26-sec" id="w26QaSec">
+      <h4>💬 أسئلة لبعض</h4>
+      <div class="w26-qa-filters">
+        <button class="w26-qa-f" data-f="close">نتقرب 🤍</button>
+        <button class="w26-qa-f" data-f="fun">نضحك 😂</button>
+        <button class="w26-qa-f" data-f="bold">جريء 🔥</button>
+      </div>
+      <div id="w26QaCard">دوسي «سؤال جديد» ونبدأ 💬</div>
+      <p id="w26QaProg"></p>
+      <button id="w26QaNew">سؤال جديد 🎲</button>
     </div>
 
     <div class="w26-sec" id="w26DailySec" style="display:none">
@@ -2311,6 +2333,79 @@
     if (l5) l5.style.display = 'block';
   }
 
+  // --- "Questions for each other" game: random, no repeats until the deck runs out, state saved ---
+  var qaData = {
+    close: [
+      'إيه أول حاجة لاحظتها فيا؟',
+      'إمتى حسيتي إن الموضوع بقى حب مش إعجاب؟',
+      'إيه أكتر حاجة بتخافي تخسريها؟',
+      'إيه الحاجة اللي محتاجة تسمعيها مني ومقولتهاش؟',
+      'لو تقدر تغيري حاجة واحدة فيّ، هتغيري إيه؟',
+      'إيه أكتر حاجة بتحسي فيها بالأمان معايا؟',
+      'إيه الحاجة اللي بتخبيها عن الناس وبتقوليهالي؟',
+      'لو نتقابل بكرة، إيه أول حاجة هتعمليها؟'
+    ],
+    fun: [
+      'لو أنا بقيت حيوان أليف، هكون إيه؟',
+      'إيه أغبى حاجة عملتيها عشاني؟',
+      'لو نتكلم بلغة واحدة بس للأبد، تختاري إيه؟',
+      'إيه أكتر حاجة بتضحكي فيها وإنتِ لوحدك؟',
+      'لو نلعب «مين بيحب أكتر» بطريقة جديدة، هتكسبي إمتى؟ (الإجابة: مستحيل)',
+      'إيه أسوأ هدية ممكن أخدهالك؟',
+      'لو تختاري اسم لقطة، تسميها إيه؟',
+      'إيه أكتر حاجة بتعمليها وإنتِ بتكلميني؟'
+    ],
+    bold: [
+      'إيه أكتر حاجة بتحبي تسمعيها مني؟',
+      'إيه أكتر حاجة بتخليكي بتفكري فيا؟',
+      'لو مسكت إيدك أول مرة، هتعملي إيه؟',
+      'إيه أحلى مجاملة سمعتيها مني؟',
+      'إيه الحاجة اللي نفسك أعملها معاكي ومش قايلها؟',
+      'إيه أكتر مكان نفسك نروحه سوا؟',
+      'لو قعدنا ساعة من غير كلام عادي، هتقولي إيه؟',
+      'إيه أكتر حاجة فيّ بتخليكي مش قادرة تقاومي؟'
+    ]
+  };
+  var qaState = { filter:'close', decks:{}, last:null };
+  try {
+    var qaSaved = JSON.parse(localStorage.getItem('w26_qa_state') || 'null');
+    if (qaSaved && qaSaved.decks) qaState = qaSaved;
+  } catch(e){}
+  function qaSave(){ try { localStorage.setItem('w26_qa_state', JSON.stringify(qaState)); } catch(e){} }
+  function qaShuffled(cat){
+    var idx = qaData[cat].map(function(_, i){ return i; });
+    for (var i = idx.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return idx;
+  }
+  var qaCard = document.getElementById('w26QaCard'), qaProg = document.getElementById('w26QaProg');
+  function qaRender(){
+    document.querySelectorAll('.w26-qa-f').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-f') === qaState.filter);
+    });
+    var cat = qaState.filter, total = qaData[cat].length;
+    var deck = qaState.decks[cat] || [];
+    if (qaState.last && qaState.last.cat === cat){
+      qaCard.textContent = qaData[cat][qaState.last.idx];
+      qaProg.textContent = 'سؤال ' + (total - deck.length) + ' من ' + total + ' في القسم ده';
+    } else {
+      qaCard.textContent = 'دوسي «سؤال جديد» ونبدأ 💬';
+      qaProg.textContent = 'القسم ده فيه ' + total + ' أسئلة — ومفيش سؤال بييجي مرتين لحد ما يخلصوا';
+    }
+  }
+  document.querySelectorAll('.w26-qa-f').forEach(function(b){
+    b.onclick = function(){ qaState.filter = b.getAttribute('data-f'); qaSave(); qaRender(); };
+  });
+  document.getElementById('w26QaNew').onclick = function(){
+    var cat = qaState.filter;
+    if (!qaState.decks[cat] || !qaState.decks[cat].length) qaState.decks[cat] = qaShuffled(cat);
+    var idx = qaState.decks[cat].pop();
+    qaState.last = { cat: cat, idx: idx };
+    qaSave(); qaRender();
+  };
+  qaRender();
+
   // --- Monthly anniversary cards (unlock on the 28th of each month, forever) ---
   // To add a future month: copy one entry, change year/month/day/months/text/type. No other code changes needed.
   var START_DATE = new Date(2026, 9, 28); // first day together: Oct 28, 2026
@@ -2372,6 +2467,7 @@
   if (stage >= 5) contentKey = 'ny-final';
   else if (mo === 11 && d >= 6) contentKey = 'dec-' + d;
   else if (stage >= 1) contentKey = 'stage-' + stage;
+  else contentKey = 'winter-start';
   if (latestMonthlyId) contentKey = (contentKey || 'base') + '+' + latestMonthlyId;
   var seenKey = null, seenStage = -1;
   try {
