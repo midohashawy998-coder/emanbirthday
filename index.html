@@ -2063,5 +2063,231 @@
   });
 })();
 </script>
+<!-- ===== Winter & New Year 2026/27 gradual update — added 2026-12-05 ===== -->
+<style>
+  #w26Canvas{position:fixed;inset:0;pointer-events:none;z-index:65}
+  #w26Btn{position:fixed;bottom:20px;right:20px;z-index:66;width:56px;height:56px;border-radius:9999px;
+    background:linear-gradient(135deg,#38bdf8,#818cf8,#e879f9);color:#fff;font-size:26px;line-height:1;
+    display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.45);
+    box-shadow:0 10px 30px rgba(56,189,248,.45);cursor:pointer;transition:transform .15s}
+  #w26Btn:active{transform:scale(.9)}
+  #w26Dot{position:absolute;top:-2px;left:-2px;width:16px;height:16px;border-radius:9999px;background:#fb7185;
+    border:2px solid #fff;display:none;animation:w26pulse 1.2s ease-in-out infinite}
+  @keyframes w26pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  #w26Panel{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(5,2,12,.6);backdrop-filter:blur(4px)}
+  #w26Panel.open{display:flex}
+  #w26Card{background:linear-gradient(180deg,#170b2e,#0d0619);border:1px solid rgba(147,197,253,.25);
+    border-radius:26px 26px 0 0;width:100%;max-width:430px;max-height:84vh;overflow-y:auto;
+    padding:22px 20px 28px;color:#f5f3ff;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+  @media(min-width:640px){#w26Panel{align-items:center}#w26Card{border-radius:26px}}
+  .w26-title{font-size:19px;font-weight:900;text-align:center}
+  .w26-sub{text-align:center;font-size:12px;color:#c4b5fd;margin-top:4px}
+  .w26-count{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+  .w26-count div{background:rgba(255,255,255,.06);border:1px solid rgba(147,197,253,.25);border-radius:14px;
+    min-width:58px;padding:8px 4px;text-align:center}
+  .w26-count b{display:block;font-size:18px;color:#7dd3fc}
+  .w26-count span{font-size:10px;color:#ddd6fe}
+  .w26-sec{margin-top:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;padding:14px}
+  .w26-sec h4{font-size:14px;font-weight:800;margin-bottom:6px}
+  .w26-sec p{font-size:12.5px;line-height:1.9;color:#ede9fe}
+  .w26-seal{width:100%;padding:12px;border-radius:14px;border:1px dashed rgba(253,224,71,.5);
+    background:rgba(253,224,71,.08);color:#fde68a;font-weight:800;font-size:13px;cursor:pointer}
+  .w26-tree{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .w26-orb{width:46px;height:46px;border-radius:9999px;border:2px solid rgba(255,255,255,.35);font-size:21px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+  .w26-orb:active{transform:scale(.88)}
+  .w26-note{border-right:3px solid #38bdf8;background:rgba(56,189,248,.07);border-radius:10px;
+    padding:8px 10px;margin-top:8px}
+  .w26-note b{color:#7dd3fc;font-size:11px;display:block;margin-bottom:2px}
+  .w26-fire{width:100%;padding:12px;border-radius:14px;border:none;cursor:pointer;font-weight:900;font-size:14px;
+    background:linear-gradient(90deg,#f43f5e,#f59e0b,#8b5cf6);color:#fff}
+  #w26Close{width:100%;margin-top:16px;padding:11px;border-radius:14px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+</style>
+
+<canvas id="w26Canvas"></canvas>
+<button id="w26Btn" aria-label="مفاجآت الشتاء">❄<span id="w26Dot"></span></button>
+
+<div id="w26Panel" dir="rtl">
+  <div id="w26Card">
+    <div class="w26-title" id="w26Title">❄️ شتا 2026 وصل ❄️</div>
+    <p class="w26-sub" id="w26Sub">المكان ده هيتغير لوحده كل كام يوم… لحد أول يوم في السنة الجديدة 🎆</p>
+
+    <div class="w26-count" id="w26Count">
+      <div><b id="w26d">–</b><span>يوم</span></div>
+      <div><b id="w26h">–</b><span>ساعة</span></div>
+      <div><b id="w26m">–</b><span>دقيقة</span></div>
+      <div><b id="w26s">–</b><span>ثانية</span></div>
+    </div>
+    <p class="w26-sub" id="w26CountLabel">فاضل على السنة الجديدة ⏳</p>
+
+    <div class="w26-sec">
+      <h4>🤍 كلمة الشتا</h4>
+      <p>الشتا جه… وكل حاجة بتبقى أدفى لما تبقى مع الناس اللي بنحبهم. خليكي دافية، وافتحي المكان ده كل كام يوم — هتلاقي حاجة جديدة ظهرت لك لوحدها ❄️</p>
+    </div>
+
+    <div class="w26-sec" id="w26LetterSec" style="display:none">
+      <h4>💌 رسالة الشتا</h4>
+      <button class="w26-seal" id="w26Seal">الرسالة مقفولة… دوسي هنا عشان تفتحيها 🔓</button>
+      <p id="w26Letter" style="display:none">الشتا بييجي بالبرد، بس بييجي كمان بالدفا: مشروب سخن، وهدوء، وناس قريبة من القلب. السنة دي الشتا مختلف وحلو… عشان انتِ فيه. ولسه اللي جاي أحلى — ارجعي هنا يوم 20 ديسمبر، في مفاجأة جديدة مستنياكي 🎄</p>
+    </div>
+
+    <div class="w26-sec" id="w26TreeSec" style="display:none">
+      <h4>🎄 شجرة الأمنيات</h4>
+      <p>كل زينة من دول شايلة أمنية للسنة الجديدة… دوسي عليهم واحدة واحدة:</p>
+      <div class="w26-tree" id="w26Tree"></div>
+      <p id="w26Wish" style="margin-top:10px;text-align:center;font-weight:700;color:#fde68a"></p>
+    </div>
+
+    <div class="w26-sec" id="w26NotesSec" style="display:none">
+      <h4>📅 عدّاد الأيام الأخيرة</h4>
+      <p>من النهاردة لحد آخر يوم في السنة، كل يوم فيه رسالة صغيرة جديدة:</p>
+      <div id="w26Notes"></div>
+    </div>
+
+    <div class="w26-sec" id="w26NySec" style="display:none">
+      <h4>🎆 رسالة السنة الجديدة</h4>
+      <p>سنة خلصت وسنة بتبدأ… وأحلى ما في الاتنين إنك فيهم. كل سنة وانتِ طيبة يا إيمان 🤍 ويا رب 2027 تبقى سنتك: نجاح يفرّحك، وراحة بال، وضحكة متطفيش. اللي اتمنيتيه عند الشجرة… يا رب يتحقق كله ✨</p>
+      <button class="w26-fire" id="w26Fire" style="margin-top:10px">🎆 ألعاب نارية 🎆</button>
+    </div>
+
+    <button id="w26Close">اقفلي</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var now = new Date();
+  var y = now.getFullYear(), mo = now.getMonth(), d = now.getDate();
+  // Stages: 0 = Dec 5-11 · 1 = Dec 12-19 · 2 = Dec 20-24 · 3 = Dec 25-30 · 4 = Dec 31 · 5 = Jan 1+
+  var stage = 0;
+  if (y > 2026 || (y === 2027 && mo === 0)) stage = 5;
+  else if (mo === 11 && d >= 31) stage = 4;
+  else if (mo === 11 && d >= 25) stage = 3;
+  else if (mo === 11 && d >= 20) stage = 2;
+  else if (mo === 11 && d >= 12) stage = 1;
+
+  // --- Snowfall (Dec 5 -> Jan 1) ---
+  var cv = document.getElementById('w26Canvas'), ctx = cv.getContext('2d'), flakes = [];
+  function sizeCv(){ cv.width = innerWidth; cv.height = innerHeight; }
+  sizeCv(); addEventListener('resize', sizeCv);
+  for (var i = 0; i < 90; i++) flakes.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*2.2+0.8, s:Math.random()*0.9+0.35, ph:Math.random()*6.28});
+  (function snow(t){
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath();
+    flakes.forEach(function(f){
+      f.y += f.s; f.x += Math.sin(t/1600 + f.ph)*0.35;
+      if (f.y > cv.height + 4){ f.y = -4; f.x = Math.random()*cv.width; }
+      ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.29);
+    });
+    ctx.fill(); requestAnimationFrame(snow);
+  })(0);
+
+  // --- Countdown to Jan 1, 2027 ---
+  var target = new Date(2027, 0, 1, 0, 0, 0);
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tick(){
+    var diff = target - new Date();
+    if (diff <= 0){
+      document.getElementById('w26CountLabel').textContent = 'السنة الجديدة بدأت 🎆 كل سنة وانتِ طيبة يا إيمان 🤍';
+      ['w26d','w26h','w26m','w26s'].forEach(function(id){ document.getElementById(id).textContent = '0'; });
+      return;
+    }
+    document.getElementById('w26d').textContent = Math.floor(diff/864e5);
+    document.getElementById('w26h').textContent = pad(Math.floor(diff/36e5)%24);
+    document.getElementById('w26m').textContent = pad(Math.floor(diff/6e4)%60);
+    document.getElementById('w26s').textContent = pad(Math.floor(diff/1e3)%60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // --- Stage reveals ---
+  if (stage >= 1) document.getElementById('w26LetterSec').style.display = 'block';
+  if (stage >= 2) document.getElementById('w26TreeSec').style.display = 'block';
+  if (stage >= 3) document.getElementById('w26NotesSec').style.display = 'block';
+  if (stage >= 4) document.getElementById('w26NySec').style.display = 'block';
+  if (stage >= 5){
+    document.getElementById('w26Title').textContent = '🎆 أهلاً بـ 2027 🎆';
+    document.getElementById('w26Sub').textContent = 'السنة الجديدة بدأت… وكل مفاجآت الشتا اتفتحت لك 🤍';
+  }
+
+  // --- Wish tree ---
+  var wishes = [
+    ['🎓','سنة تخرّج وفرحة كبيرة — ربنا يوفقك في امتحاناتك وتوصلي لحلمك'],
+    ['🤍','راحة بال على طول… وضحكتك متطفيش أبداً'],
+    ['🌙','ليالي هادية ونوم عميق ومرتاح'],
+    ['✨','أحلامك الصغيرة والكبيرة تتحقق… واحدة ورا التانية'],
+    ['🏡','خطوة أقرب للمكان اللي نفسك فيه ولمستقبلك'],
+    ['💪','صحة وقوة وطاقة حلوة لكل اللي جاي']
+  ];
+  var tree = document.getElementById('w26Tree');
+  wishes.forEach(function(w, idx){
+    var b = document.createElement('button');
+    b.className = 'w26-orb'; b.textContent = w[0];
+    b.style.background = ['#dc2626','#059669','#d97706','#2563eb','#7c3aed','#db2777'][idx];
+    b.onclick = function(){ document.getElementById('w26Wish').textContent = w[1]; };
+    tree.appendChild(b);
+  });
+
+  // --- Daily notes Dec 25-31 ---
+  var notes = {
+    25:'فاضل أسبوع على سنة جديدة… وكل يوم بيعدي بيقرّبنا لحاجات حلوة 🤍',
+    26:'النهاردة افتكري حاجة حلوة حصلت لك السنة دي… وابتسمي 😊',
+    27:'السنة دي كانت تقيلة أوقات… بس عدّت، وانتِ طلعتي أقوى 💪',
+    28:'فاضل 3 أيام… جهّزي أمنيتك للسنة الجديدة ✨',
+    29:'يومين بس… السنة الجاية دي بتاعتك 🌟',
+    30:'بكرة آخر يوم في السنة… وخليكي فاكرة إن أحلى أيامك لسه جاية 🤍',
+    31:'النهاردة آخر يوم في السنة… افتحي رسالة السنة الجديدة اللي تحت 🎆'
+  };
+  var nwrap = document.getElementById('w26Notes');
+  Object.keys(notes).forEach(function(day){
+    if (stage >= 5 || (mo === 11 && d >= +day) || stage === 4){
+      var div = document.createElement('div');
+      div.className = 'w26-note';
+      div.innerHTML = '<b>' + day + ' ديسمبر</b>' + notes[day];
+      nwrap.appendChild(div);
+    }
+  });
+  if (stage >= 4) document.getElementById('w26NotesSec').style.display = 'block';
+
+  // --- Panel open/close + new-stage badge ---
+  var panel = document.getElementById('w26Panel'), dot = document.getElementById('w26Dot');
+  var seen = -1;
+  try { seen = parseInt(localStorage.getItem('w26_seen_stage') || '-1', 10); } catch(e){}
+  if (stage > seen) dot.style.display = 'block';
+  document.getElementById('w26Btn').onclick = function(){
+    panel.classList.add('open'); dot.style.display = 'none';
+    try { localStorage.setItem('w26_seen_stage', String(stage)); } catch(e){}
+  };
+  document.getElementById('w26Close').onclick = function(){ panel.classList.remove('open'); };
+  panel.addEventListener('click', function(e){ if (e.target === panel) panel.classList.remove('open'); });
+
+  // --- Letter seal ---
+  var seal = document.getElementById('w26Seal');
+  if (seal) seal.onclick = function(){
+    seal.style.display = 'none';
+    document.getElementById('w26Letter').style.display = 'block';
+  };
+
+  // --- Fireworks (uses the site's confetti lib when available) ---
+  function fireworks(){
+    if (typeof confetti !== 'function') return;
+    var end = Date.now() + 1200;
+    (function frame(){
+      confetti({particleCount:6, angle:60, spread:60, origin:{x:0, y:.7}, zIndex:95});
+      confetti({particleCount:6, angle:120, spread:60, origin:{x:1, y:.7}, zIndex:95});
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  }
+  var fireBtn = document.getElementById('w26Fire');
+  if (fireBtn) fireBtn.onclick = fireworks;
+  if (stage >= 4){
+    var sb = document.getElementById('startBtn');
+    if (sb) sb.addEventListener('click', function(){ setTimeout(fireworks, 600); });
+  }
+})();
+</script>
+<!-- ===== /Winter & New Year update ===== -->
+
 </body>
 </html>
