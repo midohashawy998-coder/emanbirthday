@@ -2113,7 +2113,7 @@
 <div id="w26Panel" dir="rtl">
   <div id="w26Card">
     <div class="w26-title" id="w26Title">❄️ شتا 2026 وصل ❄️</div>
-    <p class="w26-sub" id="w26Sub">المكان ده هيتغير لوحده كل كام يوم… لحد أول يوم في السنة الجديدة 🎆</p>
+    <p class="w26-sub" id="w26Sub">المكان ده بيكبر لوحده كل يوم… لحد أول يوم في السنة الجديدة 🎆</p>
 
     <div class="w26-count" id="w26Count">
       <div><b id="w26d">–</b><span>يوم</span></div>
@@ -2126,6 +2126,11 @@
     <div class="w26-sec">
       <h4>🤍 كلمة الشتا</h4>
       <p>الشتا جه… وكل حاجة بتبقى أدفى لما تبقى مع الناس اللي بنحبهم. خليكي دافية، وافتحي المكان ده كل كام يوم — هتلاقي حاجة جديدة ظهرت لك لوحدها ❄️</p>
+    </div>
+
+    <div class="w26-sec" id="w26DailySec" style="display:none">
+      <h4>✨ حاجة جديدة كل يوم</h4>
+      <div id="w26Daily"></div>
     </div>
 
     <div class="w26-sec" id="w26LetterSec" style="display:none">
@@ -2250,14 +2255,65 @@
   });
   if (stage >= 4) document.getElementById('w26NotesSec').style.display = 'block';
 
-  // --- Panel open/close + new-stage badge ---
+  // --- Daily lines Dec 6-24 (newest on top, older stay below) ---
+  var daily = {
+    6:'أول يوم تلج في المكان ده… ومن النهاردة كل يوم أو اتنين هتلاقي حاجة صغيرة جديدة ظهرت لوحدها ❄️',
+    7:'فيه حاجات صغيرة بتفضل في القلب: رسالة، صوت ضحكة، واسم بنردده من غير ما نحس 🤍',
+    8:'11:11… نفس الرقم اللي كل مرة بشوفه بفتكرك فيه ✨',
+    9:'خدي بالك من نفسك في المذاكرة، ومتنسيش حاجة سخنة تشربيها قبل ما تنامي ☕',
+    10:'أحلى حاجة في الشتا إن الدفا يبقى إنسان، مش بس بطانية 🧣',
+    11:'النهاردة حاجة واحدة بس: أنا مبسوط إنك في حياتي، وخلاص 🙂',
+    12:'الرسالة اتفتحت النهاردة… اقرأيها على راحتك 💌',
+    13:'كل يوم بيعدي بكتشف فيكِ حاجة جديدة بحبها، وده مش بيخلص.',
+    14:'لو الدنيا بردت أوي، أنا عندي دفا يكفي الاتنين 🤍',
+    15:'نص الشهر… ونص الطريق لحد أحلى بداية سنة.',
+    16:'أنا بختارك كل يوم من جديد، وبنفس الحماس زي أول مرة.',
+    17:'إيه أكتر حاجة بتحبيها في الشتا؟ فكري فيها، وأنا هسألك تاني 🙃',
+    18:'في ليلة زي دي أحلى حاجة إن حد يفتكرك… وأنا بفتكرك كتير.',
+    19:'بكرة حاجة جديدة مستنياكي، ارجعي هنا 🎄',
+    20:'الشجرة ظهرت النهاردة… دوسي على كل زينة واقري الأمنية 🎄',
+    21:'كل أمنية على الشجرة دي، نفسي أحققها معاكي واحدة واحدة.',
+    22:'أنتِ أهدى حاجة حصلتلي السنة دي، وده مش مجاملة.',
+    23:'فاضل أسبوع… وأنا بجهزلك حاجة صغيرة 🎁',
+    24:'الليلة خليكي دافية، وفاضل أيام قليلة على حاجة حلوة 🤍'
+  };
+  var dwrap = document.getElementById('w26Daily'), dshown = 0;
+  Object.keys(daily).map(Number).sort(function(a,b){ return b - a; }).forEach(function(day){
+    if (stage >= 5 || (mo === 11 && d >= day)){
+      dshown++;
+      var div = document.createElement('div');
+      div.className = 'w26-note';
+      div.innerHTML = '<b>' + day + ' ديسمبر</b>' + daily[day];
+      dwrap.appendChild(div);
+    }
+  });
+  if (dshown) document.getElementById('w26DailySec').style.display = 'block';
+
+  // --- On Jan 1 the sealed letter opens by itself ---
+  if (stage >= 5){
+    var s5 = document.getElementById('w26Seal'), l5 = document.getElementById('w26Letter');
+    if (s5) s5.style.display = 'none';
+    if (l5) l5.style.display = 'block';
+  }
+
+  // --- Panel open/close + badge that follows the DAY, not just the stage ---
   var panel = document.getElementById('w26Panel'), dot = document.getElementById('w26Dot');
-  var seen = -1;
-  try { seen = parseInt(localStorage.getItem('w26_seen_stage') || '-1', 10); } catch(e){}
-  if (stage > seen) dot.style.display = 'block';
+  var contentKey = null;
+  if (stage >= 5) contentKey = 'ny-final';
+  else if (mo === 11 && d >= 6) contentKey = 'dec-' + d;
+  else if (stage >= 1) contentKey = 'stage-' + stage;
+  var seenKey = null, seenStage = -1;
+  try {
+    seenKey = localStorage.getItem('w26_seen_key');
+    seenStage = parseInt(localStorage.getItem('w26_seen_stage') || '-1', 10);
+  } catch(e){}
+  if ((contentKey && contentKey !== seenKey) || stage > seenStage) dot.style.display = 'block';
   document.getElementById('w26Btn').onclick = function(){
     panel.classList.add('open'); dot.style.display = 'none';
-    try { localStorage.setItem('w26_seen_stage', String(stage)); } catch(e){}
+    try {
+      if (contentKey) localStorage.setItem('w26_seen_key', contentKey);
+      localStorage.setItem('w26_seen_stage', String(stage));
+    } catch(e){}
   };
   document.getElementById('w26Close').onclick = function(){ panel.classList.remove('open'); };
   panel.addEventListener('click', function(e){ if (e.target === panel) panel.classList.remove('open'); });
