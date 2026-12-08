@@ -2125,6 +2125,22 @@
   #w26QaProg{text-align:center;font-size:11px;color:#c4b5fd;margin-top:8px}
   #w26QaNew{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:none;cursor:pointer;
     background:linear-gradient(90deg,#db2777,#7c3aed);color:#fff;font-weight:900;font-size:14px}
+  .w26-days{text-align:center}
+  .w26-days b{display:block;font-size:34px;color:#7dd3fc;line-height:1.1}
+  .w26-days span{font-size:12px;color:#ddd6fe}
+  .w26-jar{min-height:64px;background:rgba(125,211,252,.07);border:1px dashed rgba(125,211,252,.4);border-radius:16px;padding:10px;text-align:center;font-size:20px;line-height:1.7}
+  .w26-jar-in{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;color:#fff;font-family:inherit;font-size:13px;margin-top:10px;resize:vertical}
+  .w26-add{width:100%;margin-top:8px;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
+  .w26-snow-stage{position:relative;height:170px;text-align:center}
+  .w26-snow-base{font-size:110px;line-height:170px}
+  .w26-part{position:absolute;left:50%;transform:translateX(-50%);display:none}
+  .w26-part.hat{top:-6px;font-size:52px;transform:translateX(-50%) rotate(-8deg)}
+  .w26-part.scarf{top:64px;font-size:44px}
+  .w26-part.nose{top:52px;font-size:26px;margin-left:14px}
+  .w26-part.btns{top:96px;font-size:15px;letter-spacing:2px;color:#1f2937}
+  .w26-tgls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .w26-tgl{padding:8px 12px;border-radius:9999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#ede9fe;font-family:inherit;font-size:12px;cursor:pointer}
+  .w26-tgl.on{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-color:transparent;font-weight:800}
 </style>
 
 <canvas id="w26Canvas"></canvas>
@@ -2194,6 +2210,39 @@
     <div class="w26-sec" id="w26DailySec" style="display:none">
       <h4>✨ حاجة جديدة كل يوم</h4>
       <div id="w26Daily"></div>
+    </div>
+
+    <div class="w26-sec">
+      <h4>🌨️ شتانا الأول سوا</h4>
+      <div class="w26-days"><b id="w26DaysNum">–</b><span>يوم عدّوا من أول يوم لينا (28 أكتوبر)… ولسه الشتا مخلصش ❄️</span></div>
+    </div>
+
+    <div class="w26-sec">
+      <h4>⭐ برطمان أمنيات 2027</h4>
+      <p>اكتبي أمنياتك للسنة الجديدة وحطيها في البرطمان… كل أمنية هتبقى نجمة منورة هنا لحد ما تتحقق ✨ (الأمنيات محفوظة على جهازك بس)</p>
+      <div class="w26-jar" id="w26Jar">البرطمان فاضي… حطي أول نجمة ⭐</div>
+      <p id="w26JarMsg" style="text-align:center;font-weight:700;color:#fde68a;min-height:20px"></p>
+      <textarea class="w26-jar-in" id="w26JarIn" rows="2" placeholder="أمنيتي للسنة الجديدة إن…"></textarea>
+      <button class="w26-add" id="w26JarAdd">حطيها في البرطمان ⭐</button>
+    </div>
+
+    <div class="w26-sec">
+      <h4>☃️ ابنِي رجل التلج</h4>
+      <p>ناقصه شوية حاجات عشان يبقى جاهز للشتا… زوّديهم واحدة واحدة:</p>
+      <div class="w26-snow-stage">
+        <div class="w26-snow-base">⛄</div>
+        <span class="w26-part hat" id="w26pHat">🎩</span>
+        <span class="w26-part scarf" id="w26pScarf">🧣</span>
+        <span class="w26-part nose" id="w26pNose">🥕</span>
+        <span class="w26-part btns" id="w26pBtns">●●●</span>
+      </div>
+      <div class="w26-tgls">
+        <button class="w26-tgl" data-p="w26pHat">القبعة 🎩</button>
+        <button class="w26-tgl" data-p="w26pScarf">الكوفية 🧣</button>
+        <button class="w26-tgl" data-p="w26pNose">الأنف 🥕</button>
+        <button class="w26-tgl" data-p="w26pBtns">الأزرار ⚫</button>
+      </div>
+      <p id="w26SnowMsg" style="text-align:center;font-weight:700;color:#7dd3fc;min-height:20px;margin-top:8px"></p>
     </div>
 
     <button id="w26Close">اقفلي</button>
@@ -2509,6 +2558,60 @@
     var sb = document.getElementById('startBtn');
     if (sb) sb.addEventListener('click', function(){ setTimeout(fireworks, 600); });
   }
+
+  // --- Days together counter (since 28 Oct 2026) ---
+  var dn = document.getElementById('w26DaysNum');
+  if (dn){
+    var start = new Date(2026, 9, 28);
+    var days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+    dn.textContent = days > 0 ? days : 0;
+  }
+
+  // --- Wishes jar 2027 (localStorage, her own words) ---
+  var jarKey = 'w26_jar_2027', jar = [];
+  try { jar = JSON.parse(localStorage.getItem(jarKey) || '[]'); } catch(e){ jar = []; }
+  var jarEl = document.getElementById('w26Jar'), jarMsg = document.getElementById('w26JarMsg');
+  function jarRender(){
+    if (!jarEl) return;
+    if (!jar.length){ jarEl.textContent = 'البرطمان فاضي… حطي أول نجمة ⭐'; return; }
+    jarEl.innerHTML = '';
+    jar.forEach(function(w){
+      var s = document.createElement('span');
+      s.textContent = '⭐';
+      s.style.cursor = 'pointer';
+      s.onclick = function(){ jarMsg.textContent = '«' + w + '» — يا رب تتحقق ✨'; };
+      jarEl.appendChild(s);
+    });
+  }
+  jarRender();
+  var jarAdd = document.getElementById('w26JarAdd');
+  if (jarAdd) jarAdd.onclick = function(){
+    var inp = document.getElementById('w26JarIn');
+    var v = (inp.value || '').trim();
+    if (!v){ jarMsg.textContent = 'اكتبي الأمنية الأول 🤍'; return; }
+    jar.push(v);
+    try { localStorage.setItem(jarKey, JSON.stringify(jar)); } catch(e){}
+    inp.value = '';
+    jarRender();
+    jarMsg.textContent = 'اتحطت في البرطمان ⭐ دي النجمة رقم ' + jar.length;
+  };
+
+  // --- Build-a-snowman ---
+  var snowOn = {};
+  document.querySelectorAll('.w26-tgl').forEach(function(b){
+    b.onclick = function(){
+      var p = document.getElementById(b.getAttribute('data-p'));
+      var on = !snowOn[b.getAttribute('data-p')];
+      snowOn[b.getAttribute('data-p')] = on;
+      if (p) p.style.display = on ? 'block' : 'none';
+      b.classList.toggle('on', on);
+      var cnt = Object.keys(snowOn).filter(function(k){ return snowOn[k]; }).length;
+      var msg = document.getElementById('w26SnowMsg');
+      if (cnt === 4){ msg.textContent = 'بقى جاهز! ☃️ أحلى رجل تلج في الشتا ده'; fireworks(); }
+      else if (cnt > 0){ msg.textContent = 'كملي… فاضل ' + (4 - cnt) + ' 🤍'; }
+      else { msg.textContent = ''; }
+    };
+  });
 })();
 </script>
 <!-- ===== /Winter & New Year update ===== -->
