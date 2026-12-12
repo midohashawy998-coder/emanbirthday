@@ -2182,6 +2182,22 @@
       <p id="w26Letter" style="display:none">الشتا بييجي بالبرد، بس بييجي كمان بالدفا: مشروب سخن، وهدوء، وناس قريبة من القلب. السنة دي الشتا مختلف وحلو… عشان انتِ فيه. ولسه اللي جاي أحلى — ارجعي هنا يوم 20 ديسمبر، في مفاجأة جديدة مستنياكي 🎄</p>
     </div>
 
+
+<style>
+  #w26TwelveCard{display:none;margin-top:18px;border-radius:18px;padding:16px 14px;text-align:center;
+    background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(244,114,182,.28));
+    border:1px solid rgba(244,114,182,.45)}
+  #w26TwelveCard p{font-size:14px;line-height:2;font-weight:800;color:#fdf4ff}
+  #w26TwelveCount{font-size:12.5px;color:#fbcfe8;margin-top:4px}
+  #w26TwelveHeart{display:none;font-size:30px;margin-top:2px;animation:w26Pulse 1.1s ease-in-out infinite}
+  @keyframes w26Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+</style>
+    <div id="w26TwelveCard">
+      <p>١٢/١٢ — الساعة ١٢:١٢، وكل حاجة هنا بتقول إن ميدو بيحبك أكتر 🤍</p>
+      <div id="w26TwelveCount"></div>
+      <div id="w26TwelveHeart">💗</div>
+    </div>
+
     <div class="w26-sec" id="w26TreeSec" style="display:none">
       <h4>🎄 شجرة الأمنيات</h4>
       <p>كل زينة من دول شايلة أمنية للسنة الجديدة… دوسي عليهم واحدة واحدة:</p>
@@ -2711,6 +2727,31 @@
     btn.style.display = 'none';
     msg.style.display = 'block';
   });
+})();
+</script>
+
+<script>
+(function(){
+  var card = document.getElementById('w26TwelveCard');
+  var count = document.getElementById('w26TwelveCount');
+  var heart = document.getElementById('w26TwelveHeart');
+  if (!card || !count || !heart) return;
+  var now = new Date();
+  if (!(now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 12)) return;
+  card.style.display = 'block';
+  var target = new Date(2026, 11, 12, 12, 12, 0);
+  function tick(){
+    var diff = Math.floor((target - new Date()) / 1000);
+    if (diff <= 0) {
+      count.style.display = 'none';
+      heart.style.display = 'block';
+      return;
+    }
+    var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+    count.textContent = 'فاضل ' + h + ' ساعة و' + m + ' دقيقة و' + s + ' ثانية على ١٢:١٢ ⏳';
+    setTimeout(tick, 1000);
+  }
+  tick();
 })();
 </script>
 <!-- ===== /Winter & New Year update ===== -->
