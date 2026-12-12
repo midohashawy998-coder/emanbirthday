@@ -2267,6 +2267,20 @@
       <p id="w26HugCount"></p>
     </div>
 
+
+<style>
+  #w26TwelveMsg{display:none;text-align:center;font-size:15px;line-height:2.1;font-weight:700;color:#fde68a;margin-top:10px}
+  #w26TwelveLock{text-align:center;font-size:13px;color:#c4b5fd;margin-top:8px}
+  #w26TwelveBtn{display:none;margin:10px auto 0}
+</style>
+    <div class="w26-sec">
+      <h4>💌 رسالة 12/12</h4>
+      <p style="text-align:center">في رسالة مستنياكي هنا… بس ليها ميعاد 🤍</p>
+      <p id="w26TwelveLock">🔒 هتتفتح النهارده 12/12 الساعة 12:12</p>
+      <button class="w26-add" id="w26TwelveBtn">افتحي الرسالة 💌</button>
+      <p id="w26TwelveMsg">١٢/١٢ — النهاردة آخر ١٢/١٢ هتشوفيه مني في ٢٠٢٦، فحبيت أستغلها وأقولك حاجة:<br>إنتي أحلى حاجة شوفتها في حياتي، وبحبك أوي 🤍</p>
+    </div>
+
     <button id="w26Close">اقفلي</button>
   </div>
 </div>
@@ -2669,6 +2683,33 @@
     img.classList.remove('wig');
     void img.offsetWidth;
     img.classList.add('wig');
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var lock = document.getElementById('w26TwelveLock');
+  var btn = document.getElementById('w26TwelveBtn');
+  var msg = document.getElementById('w26TwelveMsg');
+  if (!lock || !btn || !msg) return;
+  var unlock = new Date(2026, 11, 12, 12, 12, 0);
+  function tick(){
+    var now = new Date();
+    if (now >= unlock) {
+      lock.style.display = 'none';
+      btn.style.display = 'block';
+      return;
+    }
+    var diff = Math.floor((unlock - now) / 1000);
+    var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+    lock.textContent = '🔒 هتتفتح النهارده 12/12 الساعة 12:12 — فاضل ' + h + ' ساعة و' + m + ' دقيقة و' + s + ' ثانية';
+    setTimeout(tick, 1000);
+  }
+  tick();
+  btn.addEventListener('click', function(){
+    btn.style.display = 'none';
+    msg.style.display = 'block';
   });
 })();
 </script>
