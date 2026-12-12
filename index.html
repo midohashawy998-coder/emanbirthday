@@ -2720,9 +2720,10 @@
     var diff = Math.floor((unlock - now) / 1000);
     var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
     lock.textContent = '🔒 هتتفتح النهارده 12/12 الساعة 12:12 — فاضل ' + h + ' ساعة و' + m + ' دقيقة و' + s + ' ثانية';
-    setTimeout(tick, 1000);
   }
   tick();
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', tick);
   btn.addEventListener('click', function(){
     btn.style.display = 'none';
     msg.style.display = 'block';
@@ -2749,9 +2750,10 @@
     }
     var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
     count.textContent = 'فاضل ' + h + ' ساعة و' + m + ' دقيقة و' + s + ' ثانية على ١٢:١٢ ⏳';
-    setTimeout(tick, 1000);
   }
   tick();
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', tick);
 })();
 </script>
 <!-- ===== /Winter & New Year update ===== -->
